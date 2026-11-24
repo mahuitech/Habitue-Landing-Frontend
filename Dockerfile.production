@@ -3,7 +3,7 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY . .
-RUN node docker/production-config.cjs
+RUN node docker/production-config.mjs
 ENV NEXT_TELEMETRY_DISABLED=1 NODE_ENV=production NEXT_PUBLIC_USE_MOCKS=false NEXT_PUBLIC_API_BASE_URL=/api
 RUN npm run check && npm prune --omit=dev --no-audit --no-fund
 
