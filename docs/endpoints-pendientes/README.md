@@ -1,22 +1,15 @@
-# Endpoints pendientes — experiencia cliente
+# Propuestas de contrato de la experiencia cliente
 
-Fecha: 18/11/2026. **Estado: propuesta para revisión con backend .NET.**
-Mismo formato que el paquete del panel administrativo: convenciones, decisiones
-abiertas, DTO, método/URL, body/query, éxito y errores por módulo.
-No acredita la existencia de estas rutas. El panel no se ha modificado.
+Borradores del 18/11/2026 conservados como referencia de los DTO.
+Consulta [despliegue y verificación](../frontend-status.md) para conocer el estado
+actual de la implementación y lo que falta confirmar con HabitueApi.
 
-## Lectura recomendada
-
-1. [Convenciones](00-convenciones.md).
-2. [Decisiones abiertas](decisiones-abiertas.md).
-3. El módulo correspondiente. Confirmar contrato y OpenAPI antes de activar datos reales.
-
-| Documento | Alcance | Estado frontend |
-| --- | --- | --- |
-| [Landing y NFC](01-landing-nfc.md) | Identidad pública, programa y contexto de interacción | Loader configurable y fixtures; API real sin verificar |
-| [Alta y sesión](02-alta-sesion.md) | Registro, consentimientos, cookie, acceso y recuperación | Formulario y validación local; sin alta/sesión real |
-| [Membresía y recompensas](03-membresia-recompensas.md) | Progreso, recompensas y comprobante de canje | Pendiente; referencias visuales recibidas |
-| [Wallet y reseñas](04-wallet-resenas.md) | Emisión, sincronización y salida a Google | Pendiente; invitación visual sin salida ni registro |
+- [Convenciones](00-convenciones.md).
+- [Landing y NFC](01-landing-nfc.md).
+- [Alta y sesión](02-alta-sesion.md).
+- [Membresía y recompensas](03-membresia-recompensas.md).
+- [Wallet y reseñas](04-wallet-resenas.md).
+- [Decisiones abiertas](decisiones-abiertas.md).
 
 ## Catálogo propuesto
 

@@ -1,23 +1,19 @@
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
 import { MerchantHero } from "./merchant-hero";
 import { StampPreview } from "@/features/loyalty/components/stamp-preview";
-import { ReviewInvitation } from "@/features/reviews/components/review-invitation";
-import type { Commerce } from "../contracts";
+import { LandingActions } from "./landing-actions";
+import type { CommerceContext } from "../contracts";
+import type { PreviewScenario } from "../preview/protocol";
 
-export function LandingScreen({ commerce }: { commerce: Commerce }) {
-  const base = `/${commerce.slug}`;
+export function LandingScreen({ commerce, isPreview, previewScenario }: CommerceContext & { previewScenario?: PreviewScenario }) {
   return <main className="landing-screen">
     <MerchantHero commerce={commerce} />
     <div className="landing-body">
       <h1>{commerce.welcomeTitle}</h1>
       <p className="welcome-description">{commerce.description}</p>
-      {commerce.program && <StampPreview program={commerce.program} />}
-      <div className="landing-actions">
-        <Button asChild className="w-full"><Link href={`${base}/registro`}>Quiero unirme</Link></Button>
-        <Button asChild variant="ghost" size="link"><Link href={`${base}/acceso`}>Ya soy miembro</Link></Button>
-      </div>
-      <ReviewInvitation />
+      <LandingActions slug={commerce.slug} name={commerce.name} priority={commerce.priority}
+        isPreview={isPreview} previewScenario={previewScenario}>
+        {commerce.program && <StampPreview program={commerce.program} />}
+      </LandingActions>
     </div>
   </main>;
 }

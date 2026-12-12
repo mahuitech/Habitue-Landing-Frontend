@@ -45,16 +45,69 @@ importaciones el alias `@/`. Mantener las páginas ligeras y la lógica de negoc
 en features. Usar Server Components por defecto y Client Components solo para
 interacción. No agregar dependencias o capas sin un uso concreto.
 
-## Estado actual
+## Configuración de la landing
 
-Landing y formulario de alta con branding por comercio. Ejemplos locales:
-http://localhost:3001/costra y http://localhost:3001/fresh-food.
-Los formularios validan datos pero no crean membresías ni los persisten.
+Para habilitar Costra y Fresh Food durante el desarrollo, define
+`HABITUE_DEMO_MODE=true` en `.env.local` y abre /costra o /fresh-food.
+La entrada / muestra instrucciones para acceder desde NFC.
 
-`HABITUE_API_BASE_URL` permite cargar marca/configuración en servidor desde el
-endpoint público propuesto. No definirla mantiene el modo de vista previa.
-Ver `.env.example`, [estado frontend](docs/frontend-status.md) y
-[endpoints pendientes](docs/endpoints-pendientes/README.md).
+El despliegue público requiere `HABITUE_API_BASE_URL` y un proxy HTTPS que sirva
+la aplicación y HabitueApi desde el mismo origen. Consulta
+[configuración y verificación del despliegue](docs/frontend-status.md) para las
+rutas /club y /nfc, la cookie de cliente y las pruebas pendientes con la API real.
 
-Las pantallas de canje, Wallet, sesión y recuperación quedan pendientes de sus
-contratos. No se añaden integraciones ni credenciales del panel al cliente.
+## Vista previa de bienvenida para el panel
+
+El iframe usa `/preview/welcome`, con el prefijo si está configurado
+`NEXT_PUBLIC_HABITUE_BASE_PATH` (por ejemplo, `/club/preview/welcome`).
+Define `HABITUE_PANEL_ORIGIN` antes de iniciar el servidor de desarrollo o
+generar el build. Usa el origen exacto del panel, con esquema y puerto cuando
+corresponda. Se admite HTTPS y, en local, HTTP con `localhost`, `127.0.0.1`
+o `[::1]`. Sin una configuración válida, la ruta devuelve 404 y la política
+de encuadre bloquea el iframe.
+
+En Habitue-Frontend, registra el listener antes de cargar el iframe. Comprueba
+que `event.origin` coincide con el origen de la landing (sin el prefijo de
+ruta) y que `event.source === iframe.contentWindow`. La landing envía
+`{ type: "habitue:welcome-preview:ready", version: 1 }` al padre una vez
+que ya está escuchando. Envía el estado inicial al recibirlo y vuelve a
+enviar el estado completo en cada cambio, con el origen de la landing como
+segundo argumento de `iframe.contentWindow.postMessage`.
+
+```ts
+type WelcomePreviewUpdate = {
+  type: "habitue:welcome-preview:update";
+  version: 1;
+  payload: {
+    name: string;
+    welcomeTitle: string;
+    description: string;
+    logo: string | Blob | null;
+    heroImage: string | Blob | null;
+    primaryColor: string;
+    priority: "JOIN_CLUB" | "LEAVE_REVIEW";
+    scenario: "STANDARD" | "NFC_REVIEW";
+    program?: {
+      visitsRequired: number;
+      welcomeStamps: number;
+      rewardDescription: string;
+    } | null;
+  };
+};
+```
+
+- `name`, `welcomeTitle` y `description` admiten texto vacío durante la edición
+  y hasta 200, 300 y 3000 caracteres, respectivamente. El color usa el formato `#RRGGBB`.
+- Cada imagen admite una URL absoluta HTTPS de hasta 4096 caracteres sin
+  credenciales, el `File` original de un selector (o un `Blob`) o `null`
+  para quitarla. Los archivos pueden ser PNG, JPEG, WebP, GIF o AVIF de hasta
+  10 MiB por imagen y deben tener un MIME correspondiente. Envía el objeto
+  directamente por `postMessage`.
+- `STANDARD` muestra la bienvenida habitual. `NFC_REVIEW` añade la invitación
+  a reseñar con el orden que corresponda a `priority`. Si se incluye `program`,
+  también aparece la tarjeta de sellos. El objetivo admite entre 1 y 1000
+  visitas enteras, los sellos de bienvenida deben ser enteros entre cero y
+  el objetivo menos uno, y la recompensa admite hasta 3000 caracteres.
+- La landing acepta mensajes del origen configurado y de su ventana padre.
+  Los mensajes inválidos se ignoran y conservan la última vista válida. El
+  estado vive en el iframe y los botones están deshabilitados.

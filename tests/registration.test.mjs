@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { validateRegistration, registrationRequest } from "../src/features/membership/validation.ts";
 
-const valid = { name: "María", contact: "maria@example.com", birthdayDay: "", birthdayMonth: "", acceptedTerms: true, acceptedMarketing: false };
+const valid = { name: "María", phone: "+34612345678", birthdayDay: "", birthdayMonth: "", acceptedTerms: true, acceptedMarketing: false };
 
 test("marketing is optional and an omitted birthday stays null", () => {
   assert.deepEqual(validateRegistration(valid), {});
@@ -19,10 +19,12 @@ test("rejects impossible and incomplete birthdays, supports leap day without a y
   }
   assert.deepEqual(validateRegistration({ ...valid, birthdayDay: "29", birthdayMonth: "2" }), {});
 });
-test("rejects invalid contacts and normalizes phone formatting without inventing a country code", () => {
-  for (const contact of ["", "maria@", "a@b", "123", "+34abc12345678", "1234567890123456"]) assert.ok(validateRegistration({ ...valid, contact }).contact);
-  const request = registrationRequest({ ...valid, contact: "+34 612 345 678" }, { termsVersion: "v1", marketingVersion: "v1" });
-  assert.deepEqual(request.contact, { type: "PHONE", value: "+34612345678" });
+test("rejects emails and invalid phone numbers, and always sends a normalized PHONE contact", () => {
+  for (const phone of ["", "maria@example.com", "123", "612345678", "+34abc12345678", "+1234567890123456"]) {
+    assert.ok(validateRegistration({ ...valid, phone }).phone);
+  }
+  const versions = { termsVersion: "v1", marketingVersion: "v1" };
+  assert.deepEqual(registrationRequest({ ...valid, phone: "+34 612 345 678" }, versions).contact, { type: "PHONE", value: "+34612345678" });
 });
 test("does not serialize an invalid registration", () => {
   assert.throws(() => registrationRequest({ ...valid, acceptedTerms: false }, { termsVersion: "v1", marketingVersion: "v1" }));

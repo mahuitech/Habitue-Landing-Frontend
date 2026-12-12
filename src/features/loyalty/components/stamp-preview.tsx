@@ -3,7 +3,15 @@ import type { Commerce } from "@/features/commerce/contracts";
 
 export function StampPreview({ program }: { program: NonNullable<Commerce["program"]> }) {
   // Illustrative welcome benefit, never the current progress of a real member.
-  const visible = program.visitsRequired;
+  const { visitsRequired, welcomeStamps, rewardDescription } = program;
+  if (visitsRequired > 20) {
+    return <section className="stamp-card" aria-label="Así funciona el club">
+      <p>{visitsRequired} visitas para conseguir tu recompensa</p>
+      {welcomeStamps > 0 && <p>{welcomeStamps} {welcomeStamps === 1 ? "sello de bienvenida" : "sellos de bienvenida"}</p>}
+      <p>{rewardDescription}</p>
+    </section>;
+  }
+  const visible = visitsRequired;
   return <section className="stamp-card" aria-label="Así funciona el club">
     <div className="stamp-row" aria-hidden="true">
       {Array.from({ length: visible }, (_, index) => {
